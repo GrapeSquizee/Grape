@@ -62,25 +62,11 @@ export function chips({ label, options, value, onChange }) {
     onClick: () => {
       current = o.id;
       buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(options[i].id === current)));
+      document.dispatchEvent(new CustomEvent('ba:tap'));
       onChange?.(current);
     },
   }, o.label));
   return h('fieldset', { class: 'field' }, h('legend', {}, label), h('div', { class: 'chips' }, buttons));
-}
-
-/** 게임 시작 전 설정 화면. fields: [{key,label,options,value}] */
-export function setupScreen({ game, fields, onStart }) {
-  const values = Object.fromEntries(fields.map((f) => [f.key, f.value]));
-  return h('section', { class: 'setup' },
-    h('div', { class: 'card rules' },
-      h('h2', {}, '규칙'),
-      h('ol', {}, game.rules.map((r) => h('li', {}, r))),
-    ),
-    h('div', { class: 'card' },
-      fields.map((f) => chips({ ...f, onChange: (v) => { values[f.key] = v; } })),
-      h('button', { class: 'btn primary block', type: 'button', onClick: () => onStart({ ...values }) }, '게임 시작'),
-    ),
-  );
 }
 
 /** 한 폰 2인 모드: 숨겨야 하는 정보가 있을 때 화면을 가리고 다음 사람에게 넘긴다. */
@@ -101,27 +87,19 @@ export function handoff(title, message = '다른 사람은 화면을 보지 마�
 }
 
 export function removeOverlays() {
-  document.querySelectorAll('.handoff').forEach((el) => el.remove());
+  document.querySelectorAll('.handoff, .cutscene, .round-intro').forEach((el) => el.remove());
 }
 
-export function resultCard({ title, detail, tone = 'neutral', onRematch, onSetup }) {
-  return h('div', { class: `card result ${tone}`, role: 'status' },
-    h('h2', {}, title),
-    detail ? h('p', {}, detail) : null,
-    h('div', { class: 'row' },
-      h('button', { class: 'btn primary', type: 'button', onClick: onRematch }, '다시 하기'),
-      h('button', { class: 'btn', type: 'button', onClick: onSetup }, '설정 바꾸기'),
-    ));
-}
-
-/** 결과 제목/톤: winner는 0|1|null, 관점은 플레이어 0(나). */
-export function outcomeText(mode, winner) {
-  const names = playerNames(mode);
+/**
+ * 결과 제목/톤: winner는 플레이어 인덱스 또는 null(무승부), 관점은 플레이어 0(나).
+ * names를 주면 3인 이상 게임에서도 승자 이름을 표시한다.
+ */
+export function outcomeText(mode, winner, names = playerNames(mode)) {
   if (winner === null) return { title: '무승부', tone: 'neutral', outcome: 'draw' };
   if (isAI(mode)) {
     return winner === 0
       ? { title: '승리! 🎉', tone: 'good', outcome: 'win' }
-      : { title: 'AI 승리', tone: 'bad', outcome: 'loss' };
+      : { title: `${winner === 1 && names[1] === 'AI' ? 'AI' : names[winner]} 승리`, tone: 'bad', outcome: 'loss' };
   }
   return { title: `${names[winner]} 승리! 🎉`, tone: 'good', outcome: winner === 0 ? 'win' : 'loss' };
 }

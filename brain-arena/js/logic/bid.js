@@ -73,3 +73,10 @@ export function aiBid(s, player, level, rng) {
   if (!highStakes && rng() < 0.2) return hand[0]; // 싼 상품은 버리는 카드로
   return hand[idx];
 }
+
+/** 아이템 '엿보기 렌즈': 입찰 카드가 상대 손패에서 높은 편/중간/낮은 편인지. hand는 입찰 전 손패 */
+export function peekLevel(card, hand) {
+  const sorted = [...hand].sort((a, b) => a - b);
+  const r = sorted.indexOf(card) / Math.max(1, sorted.length - 1);
+  return r >= 2 / 3 ? 'high' : r <= 1 / 3 ? 'low' : 'mid';
+}

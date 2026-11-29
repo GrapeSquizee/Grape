@@ -113,3 +113,6 @@ export function aiMove(s, level, rng) {
   }
   return pick(rng, best);
 }
+
+/** 아이템 '안전 표시등': 상대에게 상자를 내주지 않는 선 목록 */
+export const safeMoves = (s) => legalMoves(s).filter((e) => isSafe(s, e));
