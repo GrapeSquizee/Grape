@@ -8,6 +8,9 @@ export const ITEMS = {
   peek: { id: 'peek', game: 'bid', name: '엿보기 렌즈', icon: '👁️', price: 12, desc: '이번 라운드 AI의 입찰이 높은 카드인지 낮은 카드인지 알려줍니다.' },
   safe: { id: 'safe', game: 'boxes', name: '안전 표시등', icon: '💡', price: 10, desc: '상대에게 상자를 내주지 않는 안전한 선을 한 턴 동안 표시합니다.' },
   scan: { id: 'scan', game: 'blocks', name: '스캐너', icon: '📡', price: 12, desc: '아직 아무도 찾지 못한 직사각형 하나의 위치를 잠깐 비춰 줍니다.' },
+  hint: { id: 'hint', game: 'nuts', name: '족보 힌트', icon: '🃏', price: 10, desc: '보기 중 틀린 패 하나를 지워 줍니다. (문제당 1회)' },
+  insure: { id: 'insure', game: 'roulette', name: '보험', icon: '🛡️', price: 15, desc: '이번 턴에 꽝이 나와도 목숨을 잃지 않습니다. (쌓은 점수는 잃음)' },
+  scout: { id: 'scout', game: 'walls', name: '정찰병', icon: '🔭', price: 18, desc: '딜러가 추천하는 이동과 벽 위치를 보여 줍니다.' },
   whisper: { id: 'whisper', game: 'nim', name: '딜러의 귓속말', icon: '🤫', price: 20, desc: '지금 국면의 유불리와 추천 수를 딜러가 속삭여 줍니다.' },
 };
 

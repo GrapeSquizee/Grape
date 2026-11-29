@@ -5,7 +5,7 @@
 //  - 4라운드 모두 승리 시 시즌 클리어 + 보너스
 import { shuffled } from '../core/rng.js';
 
-export const SEASON_GAMES = ['codebreaker', 'bid', 'boxes', 'nim', 'blocks'];
+export const SEASON_GAMES = ['codebreaker', 'bid', 'boxes', 'nim', 'blocks', 'nuts', 'roulette', 'walls'];
 export const STAGES = 4;
 export const ROUND_MODES = ['ai-easy', 'ai-normal', 'ai-normal', 'ai-hard'];
 export const ROUND_REWARDS = [10, 20, 30, 50];
@@ -19,6 +19,9 @@ export const SEASON_OPTIONS = {
   boxes: { size: '3' },
   nim: { preset: 'random', rule: 'normal' },
   blocks: { bots: '2' },
+  nuts: { bots: '2' },
+  roulette: { bots: '2' },
+  walls: {},
 };
 
 export function createSeason(rng, number = 1) {
