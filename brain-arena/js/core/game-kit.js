@@ -23,8 +23,8 @@ export function setupView({ game, fields, onStart }) {
 /**
  * 결과 카드. 최초 호출 시에만 전적 기록·칩 지급·딜러 반응·연출을 실행한다(재렌더 안전).
  */
-export function finishView({ ctx, settle, mode, winner, detail, dealer, onRematch, onSetup }) {
-  const o = outcomeText(mode, winner);
+export function finishView({ ctx, settle, mode, winner, detail, dealer, onRematch, onSetup, names }) {
+  const o = outcomeText(mode, winner, names);
   const { chips: reward, first } = settle(mode, o.outcome);
   if (first) {
     const celebrate = !isAI(mode) || o.outcome === 'win';

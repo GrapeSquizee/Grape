@@ -61,14 +61,17 @@ test('economy: 자유 대전 보상은 AI 승리에만', () => {
 });
 
 test('economy: 모든 아이템이 실제 게임에 연결됨', () => {
-  const games = new Set(['codebreaker', 'bid', 'boxes', 'nim']);
+  const games = new Set(season.SEASON_GAMES);
   for (const it of Object.values(eco.ITEMS)) assert.ok(games.has(it.game), it.id);
 });
 
 // ---------- 시즌 ----------
 test('season: 4연승 → 클리어 + 보너스', () => {
   let s = season.createSeason(seeded(1));
-  assert.deepEqual([...s.order].sort(), [...season.SEASON_GAMES].sort());
+  assert.equal(s.order.length, season.STAGES);
+  assert.equal(new Set(s.order).size, season.STAGES, '스테이지 게임 중복 없음');
+  for (const g of s.order) assert.ok(season.SEASON_GAMES.includes(g));
+  for (const g of season.SEASON_GAMES) assert.ok(season.SEASON_OPTIONS[g], `시즌 옵션 누락: ${g}`);
   let total = 0;
   for (let i = 0; i < 4; i++) {
     assert.equal(season.currentStage(s).mode, season.ROUND_MODES[i]);

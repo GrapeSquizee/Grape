@@ -1,7 +1,7 @@
 // 오프라인 지원 서비스 워커.
 // 배포 시 CACHE_VERSION을 올리면 이전 캐시가 정리되고 새 파일이 설치된다.
 // (js/app.js의 APP_VERSION과 같아야 함 — tests/release.test.mjs가 검사)
-const CACHE_VERSION = '0.2.0';
+const CACHE_VERSION = '0.3.0';
 const CACHE = `brain-arena-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -29,6 +29,7 @@ const PRECACHE = [
   './js/logic/economy.js',
   './js/logic/season.js',
   './js/logic/highlow.js',
+  './js/logic/blocks.js',
   './js/screens/codebreaker.js',
   './js/screens/nim.js',
   './js/screens/bid.js',
@@ -36,6 +37,7 @@ const PRECACHE = [
   './js/screens/lobby.js',
   './js/screens/season.js',
   './js/screens/dealer-room.js',
+  './js/screens/blocks.js',
 ];
 
 self.addEventListener('install', (event) => {

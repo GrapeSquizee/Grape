@@ -1,11 +1,12 @@
-// 시즌 모드: 4개 게임을 무작위 순서로 한 번씩, 점점 강해지는 AI와 겨룬다.
+// 시즌 모드: 게임 풀에서 4개를 무작위로 골라 한 번씩, 점점 강해지는 AI와 겨룬다.
 //  - 승리: 라운드 보상 칩 획득 후 다음 라운드
 //  - 무승부: 같은 라운드 재경기 (목숨 유지)
 //  - 패배: 목숨 1개를 잃고 같은 라운드 재도전, 목숨이 0이면 탈락
 //  - 4라운드 모두 승리 시 시즌 클리어 + 보너스
 import { shuffled } from '../core/rng.js';
 
-export const SEASON_GAMES = ['codebreaker', 'bid', 'boxes', 'nim'];
+export const SEASON_GAMES = ['codebreaker', 'bid', 'boxes', 'nim', 'blocks'];
+export const STAGES = 4;
 export const ROUND_MODES = ['ai-easy', 'ai-normal', 'ai-normal', 'ai-hard'];
 export const ROUND_REWARDS = [10, 20, 30, 50];
 export const CLEAR_BONUS = 50;
@@ -17,12 +18,13 @@ export const SEASON_OPTIONS = {
   bid: { size: '7' },
   boxes: { size: '3' },
   nim: { preset: 'random', rule: 'normal' },
+  blocks: { bots: '2' },
 };
 
 export function createSeason(rng, number = 1) {
   return {
     number,
-    order: shuffled(rng, SEASON_GAMES),
+    order: shuffled(rng, SEASON_GAMES).slice(0, STAGES),
     round: 0,
     lives: START_LIVES,
     results: [], // { round, game, outcome }

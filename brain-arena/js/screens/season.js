@@ -77,7 +77,7 @@ export async function mountSeason(root) {
       parts.push(h('div', { class: 'card season-intro' },
         h('h2', {}, '🏆 시즌 도전'),
         h('ul', { class: 'bullets' },
-          h('li', {}, '4개 게임이 무작위 순서의 스테이지로 등장합니다.'),
+          h('li', {}, `${S.SEASON_GAMES.length}개 게임 중 4개가 무작위 순서의 스테이지로 등장합니다.`),
           h('li', {}, '스테이지가 올라갈수록 AI가 강해집니다. (쉬움 → 보통 → 보통 → 어려움)'),
           h('li', {}, `패배하면 목숨을 잃고 재도전합니다. 목숨은 ${S.START_LIVES}개.`),
           h('li', {}, `스테이지 보상 ${S.ROUND_REWARDS.join(' / ')}칩, 우승 보너스 ${S.CLEAR_BONUS}칩.`),

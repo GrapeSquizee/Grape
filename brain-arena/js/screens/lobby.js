@@ -51,7 +51,7 @@ export function mountLobby(root) {
         return h('li', {},
           h('a', { class: 'stage-tile', href: `#/play/${g.id}` },
             h('span', { class: 'tile-emoji', 'aria-hidden': 'true' }, g.emoji),
-            h('strong', {}, g.title),
+            h('strong', {}, g.title, g.isNew ? h('span', { class: 'new-badge' }, 'NEW') : null),
             h('span', { class: 'tile-tag' }, g.tagline),
             played ? h('span', { class: 'record' }, `${t.win}승 ${t.loss}패 ${t.draw}무`) : null));
       })),

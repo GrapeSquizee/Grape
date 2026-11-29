@@ -90,14 +90,16 @@ export function removeOverlays() {
   document.querySelectorAll('.handoff, .cutscene, .round-intro').forEach((el) => el.remove());
 }
 
-/** 결과 제목/톤: winner는 0|1|null, 관점은 플레이어 0(나). */
-export function outcomeText(mode, winner) {
-  const names = playerNames(mode);
+/**
+ * 결과 제목/톤: winner는 플레이어 인덱스 또는 null(무승부), 관점은 플레이어 0(나).
+ * names를 주면 3인 이상 게임에서도 승자 이름을 표시한다.
+ */
+export function outcomeText(mode, winner, names = playerNames(mode)) {
   if (winner === null) return { title: '무승부', tone: 'neutral', outcome: 'draw' };
   if (isAI(mode)) {
     return winner === 0
       ? { title: '승리! 🎉', tone: 'good', outcome: 'win' }
-      : { title: 'AI 승리', tone: 'bad', outcome: 'loss' };
+      : { title: `${winner === 1 && names[1] === 'AI' ? 'AI' : names[winner]} 승리`, tone: 'bad', outcome: 'loss' };
   }
   return { title: `${names[winner]} 승리! 🎉`, tone: 'good', outcome: winner === 0 ? 'win' : 'loss' };
 }

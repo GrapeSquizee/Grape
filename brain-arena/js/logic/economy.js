@@ -7,6 +7,7 @@ export const ITEMS = {
   clue: { id: 'clue', game: 'codebreaker', name: '단서 카드', icon: '🔍', price: 15, desc: '상대 비밀 숫자 중 한 자리를 공개합니다.' },
   peek: { id: 'peek', game: 'bid', name: '엿보기 렌즈', icon: '👁️', price: 12, desc: '이번 라운드 AI의 입찰이 높은 카드인지 낮은 카드인지 알려줍니다.' },
   safe: { id: 'safe', game: 'boxes', name: '안전 표시등', icon: '💡', price: 10, desc: '상대에게 상자를 내주지 않는 안전한 선을 한 턴 동안 표시합니다.' },
+  scan: { id: 'scan', game: 'blocks', name: '스캐너', icon: '📡', price: 12, desc: '아직 아무도 찾지 못한 직사각형 하나의 위치를 잠깐 비춰 줍니다.' },
   whisper: { id: 'whisper', game: 'nim', name: '딜러의 귓속말', icon: '🤫', price: 20, desc: '지금 국면의 유불리와 추천 수를 딜러가 속삭여 줍니다.' },
 };
 
