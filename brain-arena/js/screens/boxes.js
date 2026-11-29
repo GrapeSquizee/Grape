@@ -1,8 +1,13 @@
 import * as L from '../logic/boxes.js';
 import {
-  h, s as svg, replace, sleep, setupScreen, removeOverlays, resultCard, outcomeText,
-  MODES, isAI, aiLevel, playerNames,
+  h, s as svg, replace, sleep, removeOverlays, MODES, isAI, aiLevel, playerNames,
 } from '../core/ui.js';
+import { setupView, finishView, itemButton } from '../core/game-kit.js';
+import { dealerBar } from '../core/dealer.js';
+import { GAME_LINES } from '../core/dialogue.js';
+import { sfx, vibrate } from '../core/fx.js';
+
+const T = GAME_LINES.boxes;
 
 const game = {
   id: 'boxes',
@@ -24,9 +29,9 @@ const PAD = 18;
 
 function mount(root, ctx) {
   let alive = true;
-  let config = { mode: 'ai-normal', size: '3' };
+  let config = { mode: 'ai-normal', size: '3', ...ctx.initial, ...ctx.preset?.config };
 
-  const showSetup = () => replace(root, setupScreen({
+  const showSetup = () => replace(root, setupView({
     game,
     fields: [
       { key: 'mode', label: '상대', options: MODES, value: config.mode },
@@ -36,13 +41,17 @@ function mount(root, ctx) {
   }));
 
   function start() {
-    const record = ctx.once();
     removeOverlays();
+    const settle = ctx.settle();
     const mode = config.mode;
     const names = playerNames(mode);
     const n = Number(config.size);
     let st = L.createBoxes({ rows: n, cols: n });
     let busy = false;
+    let safeHint = null; // 안전 표시등이 켜진 선 목록
+    let seenBoxes = [...st.boxes];
+    let streak = { player: null, count: 0 };
+    const dealer = dealerBar(T.intro, 'neutral');
     const board = h('section', { class: 'play' });
     replace(root, board);
 
@@ -51,18 +60,42 @@ function mount(root, ctx) {
       ? [PAD + e.c * GAP, PAD + e.r * GAP, PAD + (e.c + 1) * GAP, PAD + e.r * GAP]
       : [PAD + e.c * GAP, PAD + e.r * GAP, PAD + e.c * GAP, PAD + (e.r + 1) * GAP]);
 
-    async function play(e) {
+    function apply(e) {
+      const mover = st.turn;
+      const before = st.scores[mover];
       st = L.applyMove(st, e);
+      const gained = st.scores[mover] - before;
+      if (gained) {
+        streak = streak.player === mover ? { player: mover, count: streak.count + gained } : { player: mover, count: gained };
+        sfx(isAI(mode) && mover === 1 ? 'bad' : 'good');
+        vibrate(20);
+        if (streak.count >= 3) dealer.say(T.chain(streak.count), 'surprised');
+      } else {
+        streak = { player: null, count: 0 };
+        sfx('tap');
+      }
+    }
+
+    async function play(e) {
+      safeHint = null;
+      apply(e);
       render();
       while (isAI(mode) && !st.over && st.turn === 1) {
         busy = true;
         render();
         await sleep(450);
         if (!alive) return;
-        st = L.applyMove(st, L.aiMove(st, aiLevel(mode), Math.random));
+        apply(L.aiMove(st, aiLevel(mode), Math.random));
         busy = false;
         render();
       }
+    }
+
+    function useSafe() {
+      safeHint = L.safeMoves(st);
+      dealer.say(safeHint.length ? `빛나는 선 ${safeHint.length}개는 안전합니다.` : '안타깝게도 안전한 선이 남아 있지 않군요.', 'smug');
+      setTimeout(render);
+      return 'quiet';
     }
 
     function render() {
@@ -73,36 +106,43 @@ function mount(root, ctx) {
         if (owner === -1) return;
         const r = Math.floor(i / n);
         const c = i % n;
-        g.append(svg('rect', { x: PAD + c * GAP + 4, y: PAD + r * GAP + 4, width: GAP - 8, height: GAP - 8, rx: 6, class: `box p${owner + 1}` }));
+        const fresh = seenBoxes[i] === -1 ? ' fresh' : '';
+        g.append(svg('rect', { x: PAD + c * GAP + 4, y: PAD + r * GAP + 4, width: GAP - 8, height: GAP - 8, rx: 6, class: `box p${owner + 1}${fresh}` }));
         g.append(svg('text', { x: PAD + c * GAP + GAP / 2, y: PAD + r * GAP + GAP / 2 + 7, class: `box-label p${owner + 1}`, 'text-anchor': 'middle' }, owner === 0 ? '1' : '2'));
       });
+      seenBoxes = [...st.boxes];
       for (const e of L.allEdges(st)) {
         const [x1, y1, x2, y2] = coords(e);
         const drawn = L.isDrawn(st, e);
-        g.append(svg('line', { x1, y1, x2, y2, class: `edge${drawn ? ' drawn' : ''}${same(e, st.lastMove) ? ' last' : ''}` }));
+        const safe = safeHint && safeHint.some((x) => same(x, e));
+        g.append(svg('line', { x1, y1, x2, y2, class: `edge${drawn ? ' drawn' : ''}${same(e, st.lastMove) ? ' last' : ''}${safe ? ' safe' : ''}` }));
         if (!drawn && human && !busy && !st.over) {
           g.append(svg('line', { x1, y1, x2, y2, class: 'edge-hit', onClick: () => play(e) }));
         }
       }
       for (let r = 0; r <= n; r++) for (let c = 0; c <= n; c++) g.append(svg('circle', { cx: PAD + c * GAP, cy: PAD + r * GAP, r: 5, class: 'dot' }));
 
-      const parts = [h('div', { class: 'scorebar' },
+      const parts = [dealer.el, h('div', { class: 'scorebar' },
         h('span', { class: 'p1' }, names[0], h('b', { class: 'score' }, String(st.scores[0]))),
         h('span', { class: 'muted' }, `${n * n}칸`),
         h('span', { class: 'p2' }, names[1], h('b', { class: 'score' }, String(st.scores[1]))))];
       if (st.over) {
-        const o = outcomeText(mode, L.winner(st));
-        record(mode, o.outcome);
-        parts.push(resultCard({ ...o, detail: `${st.scores[0]} : ${st.scores[1]}`, onRematch: start, onSetup: showSetup }));
+        parts.push(finishView({
+          ctx, settle, mode, winner: L.winner(st), dealer,
+          detail: `${st.scores[0]} : ${st.scores[1]}`, onRematch: start, onSetup: showSetup,
+        }));
       } else {
         parts.push(h('div', { class: `turn p${st.turn + 1}` }, busy ? 'AI가 생각 중…' : `${names[st.turn]} 차례`));
       }
       parts.push(h('div', { class: 'board-wrap' }, g));
+      if (!st.over && human && isAI(mode)) {
+        parts.push(h('div', { class: 'items' }, itemButton('safe', useSafe, { dealer, disabled: busy || !!safeHint })));
+      }
       replace(board, parts);
     }
     render();
   }
 
-  showSetup();
+  if (ctx.preset) start(); else showSetup();
   return () => { alive = false; removeOverlays(); };
 }

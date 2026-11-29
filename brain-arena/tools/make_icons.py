@@ -10,10 +10,10 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent.parent / "icons"
-BG = (109, 74, 255)        # --accent
-CARD = (255, 255, 255)
-DOT_A = (47, 111, 237)     # --p1
-DOT_B = (226, 68, 92)      # --p2
+BG = (11, 10, 16)          # --bg
+CARD = (212, 175, 55)      # --gold
+DOT_A = (241, 237, 228)    # --text
+DOT_B = (200, 36, 60)      # --crimson
 
 
 def draw_icon(size: int, maskable: bool = False) -> Image.Image:

@@ -138,3 +138,11 @@ export function makeGuess(m, player, guess) {
   }
   return next;
 }
+
+/** 아이템 '단서 카드': 아직 공개되지 않은 자리 하나를 공개. revealed: 이미 공개된 자리 번호 배열 */
+export function revealClue(secret, revealed, rng) {
+  const hidden = [...secret].map((_, i) => i).filter((i) => !revealed.includes(i));
+  if (!hidden.length) return null;
+  const pos = pick(rng, hidden);
+  return { pos, digit: secret[pos] };
+}

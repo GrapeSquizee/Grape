@@ -1,8 +1,13 @@
 import * as L from '../logic/codebreaker.js';
 import {
-  h, replace, sleep, setupScreen, handoff, removeOverlays, resultCard, outcomeText,
-  MODES, isAI, aiLevel, playerNames, toast,
+  h, replace, sleep, handoff, removeOverlays, MODES, isAI, aiLevel, playerNames, toast,
 } from '../core/ui.js';
+import { setupView, finishView, itemButton } from '../core/game-kit.js';
+import { dealerBar } from '../core/dealer.js';
+import { GAME_LINES } from '../core/dialogue.js';
+import { sfx, vibrate } from '../core/fx.js';
+
+const T = GAME_LINES.codebreaker;
 
 const game = {
   id: 'codebreaker',
@@ -21,11 +26,10 @@ export default game;
 
 function keypad({ length, submitLabel, onSubmit }) {
   let value = '';
-  let disabled = false;
   const slots = h('div', { class: 'slots', 'aria-live': 'polite' });
   const keys = L.DIGITS.map((d) => h('button', {
     class: 'key', type: 'button', 'aria-label': `숫자 ${d}`,
-    onClick: () => { if (value.length < length && !value.includes(d)) { value += d; update(); } },
+    onClick: () => { if (value.length < length && !value.includes(d)) { value += d; sfx('tap'); update(); } },
   }, d));
   const order = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d) => keys[d]);
   const back = h('button', { class: 'key', type: 'button', 'aria-label': '지우기', onClick: () => { value = value.slice(0, -1); update(); } }, '⌫');
@@ -43,52 +47,51 @@ function keypad({ length, submitLabel, onSubmit }) {
 
   function update() {
     replace(slots, Array.from({ length }, (_, i) => h('span', { class: `slot${value[i] ? ' filled' : ''}` }, value[i] ?? '')));
-    keys.forEach((k, d) => { k.disabled = disabled || value.includes(String(d)) || value.length >= length; });
-    back.disabled = disabled || value.length === 0;
-    submit.disabled = disabled || value.length !== length;
+    keys.forEach((k, d) => { k.disabled = value.includes(String(d)) || value.length >= length; });
+    back.disabled = value.length === 0;
+    submit.disabled = value.length !== length;
   }
   update();
-  return {
-    el: h('div', { class: 'keypad' }, slots, h('div', { class: 'keys' }, order, back, submit)),
-    setDisabled(v) { disabled = v; update(); },
-  };
+  return h('div', { class: 'keypad' }, slots, h('div', { class: 'keys' }, order, back, submit));
 }
 
 /** 숫자 메모판: 탭할 때마다 미정 → 없음(✕) → 있음(○) */
 function memoBar(memo) {
   const label = ['', '✕', '○'];
   const cls = ['', 'out', 'in'];
-  return h('div', { class: 'memo-wrap' }, h('p', { class: 'memo-title' }, '📝 메모 — 탭하면 ✕(없음) → ○(있음)'), h('div', { class: 'memo', 'aria-label': '숫자 메모' },
-    memo.map((st, d) => {
-      const b = h('button', {
-        class: `memo-key ${cls[st]}`, type: 'button', 'aria-label': `메모 ${d}`,
-        onClick: () => {
-          memo[d] = (memo[d] + 1) % 3;
-          b.className = `memo-key ${cls[memo[d]]}`;
-          b.lastChild.textContent = label[memo[d]];
-        },
-      }, h('span', {}, String(d)), h('small', {}, label[st]));
-      return b;
-    })));
+  return h('div', { class: 'memo-wrap' },
+    h('p', { class: 'memo-title' }, '📝 메모 — 탭하면 ✕(없음) → ○(있음)'),
+    h('div', { class: 'memo', 'aria-label': '숫자 메모' },
+      memo.map((st, d) => {
+        const b = h('button', {
+          class: `memo-key ${cls[st]}`, type: 'button', 'aria-label': `메모 ${d}`,
+          onClick: () => {
+            memo[d] = (memo[d] + 1) % 3;
+            b.className = `memo-key ${cls[memo[d]]}`;
+            b.lastChild.textContent = label[memo[d]];
+          },
+        }, h('span', {}, String(d)), h('small', {}, label[st]));
+        return b;
+      })));
 }
 
 function historyList(title, list, length, cls) {
   return h('div', { class: `history ${cls}` },
     h('h3', {}, title),
-    list.length === 0 ? h('p', { class: 'muted' }, '아직 없음') : null,
-    h('ol', { reversed: true },
-      [...list].map((g, i) => ({ g, i })).reverse().map(({ g, i }) => h('li', { class: g.strike === length ? 'solved' : '' },
+    list.length === 0 ? h('p', { class: 'muted small' }, '아직 없음') : null,
+    h('ol', {},
+      [...list].map((g, i) => ({ g, i })).reverse().map(({ g, i }) => h('li', { class: `${g.strike === length ? 'solved' : ''}${i === list.length - 1 ? ' fresh' : ''}` },
         h('span', { class: 'n' }, `${i + 1}`),
         h('span', { class: 'code' }, g.guess),
-        h('span', { class: 'res' }, g.strike === 0 && g.ball === 0 ? 'OUT' : `${g.strike}S ${g.ball}B`),
+        h('span', { class: `res${g.strike === 0 && g.ball === 0 ? ' out' : ''}` }, g.strike === 0 && g.ball === 0 ? 'OUT' : `${g.strike}S ${g.ball}B`),
       ))));
 }
 
 function mount(root, ctx) {
   let alive = true;
-  let config = { mode: 'ai-normal', length: '4' };
+  let config = { mode: 'ai-normal', length: '4', ...ctx.initial, ...ctx.preset?.config };
 
-  const showSetup = () => replace(root, setupScreen({
+  const showSetup = () => replace(root, setupView({
     game,
     fields: [
       { key: 'mode', label: '상대', options: MODES, value: config.mode },
@@ -97,69 +100,95 @@ function mount(root, ctx) {
     onStart: (v) => { config = v; start(); },
   }));
 
-  function askSecret(title) {
+  function askSecret(title, dealer) {
     const length = Number(config.length);
     return new Promise((resolve) => {
-      const pad = keypad({ length, submitLabel: '확정', onSubmit: resolve });
       replace(root, h('section', { class: 'play' },
+        dealer.el,
         h('div', { class: 'card' },
           h('h2', {}, title),
           h('p', { class: 'muted' }, `서로 다른 숫자 ${length}개를 고르세요. 상대가 이 숫자를 추리합니다.`),
-          pad.el,
+          keypad({ length, submitLabel: '확정', onSubmit: resolve }),
           h('button', { class: 'btn block', type: 'button', onClick: () => resolve(L.makeSecret(Math.random, length)) }, '🎲 무작위로 정하기'),
         )));
     });
   }
 
   async function start() {
-    const record = ctx.once();
     removeOverlays();
+    const settle = ctx.settle();
     const mode = config.mode;
     const length = Number(config.length);
     const names = playerNames(mode);
     const ai = isAI(mode) ? L.createCodeAI({ level: aiLevel(mode), length, rng: Math.random }) : null;
+    const dealer = dealerBar('비밀 숫자를 정하시죠. 아무에게도 보여주지 마시고요.', 'smug');
     let m = L.createMatch({ length });
+    const revealed = []; // 단서 카드로 공개된 AI 숫자 자리
 
     if (ai) {
       m = L.setSecret(m, 1, L.makeSecret(Math.random, length));
-      m = L.setSecret(m, 0, await askSecret('내 비밀 숫자 정하기'));
+      m = L.setSecret(m, 0, await askSecret('내 비밀 숫자 정하기', dealer));
     } else {
       await handoff('플레이어 1 차례', '비밀 숫자를 정합니다. 플레이어 2는 보지 마세요.');
       if (!alive) return;
-      m = L.setSecret(m, 0, await askSecret('플레이어 1 비밀 숫자'));
+      m = L.setSecret(m, 0, await askSecret('플레이어 1 비밀 숫자', dealer));
       await handoff('플레이어 2에게 넘겨주세요', '비밀 숫자를 정합니다. 플레이어 1은 보지 마세요.');
       if (!alive) return;
-      m = L.setSecret(m, 1, await askSecret('플레이어 2 비밀 숫자'));
+      m = L.setSecret(m, 1, await askSecret('플레이어 2 비밀 숫자', dealer));
       await handoff('준비 완료', '이제 화면을 함께 봐도 됩니다. 플레이어 1부터 추리합니다.');
     }
     if (!alive) return;
+    dealer.say(`${names[0]}부터 추리를 시작합니다. 행운을 빌죠.`, 'neutral');
 
     const memos = [Array(10).fill(0), Array(10).fill(0)];
     const board = h('section', { class: 'play' });
     replace(root, board);
 
+    function react(p, r) {
+      if (r.strike === length) return;
+      if (r.strike === length - 1) {
+        dealer.say(ai && p === 1 ? T.aiClose : T.close, 'surprised');
+        sfx('good');
+      } else if (r.strike === 0 && r.ball === 0 && (!ai || p === 0)) {
+        dealer.say(T.out, 'smug');
+      }
+    }
+
     async function onGuess(g) {
-      m = L.makeGuess(m, m.turn, g);
+      const p = m.turn;
+      m = L.makeGuess(m, p, g);
+      const r = m.guesses[p][m.guesses[p].length - 1];
+      sfx(r.strike ? 'good' : 'select');
+      vibrate(10);
+      react(p, r);
       render();
       if (ai && !m.over && m.turn === 1) {
-        await sleep(650);
+        await sleep(700);
         if (!alive) return;
         const ag = ai.nextGuess();
         m = L.makeGuess(m, 1, ag);
-        ai.feedback(ag, m.guesses[1][m.guesses[1].length - 1]);
+        const ar = m.guesses[1][m.guesses[1].length - 1];
+        ai.feedback(ag, ar);
+        react(1, ar);
         render();
       }
+    }
+
+    function useClue() {
+      const c = L.revealClue(m.secrets[1], revealed, Math.random);
+      if (!c) { toast('이미 모든 자리가 공개됐습니다.'); return false; }
+      revealed.push(c.pos);
+      setTimeout(render);
+      return true;
     }
 
     function render() {
       const p = m.turn;
       const human = !ai || p === 0;
-      const parts = [];
+      const parts = [dealer.el];
       if (m.over) {
-        const o = outcomeText(mode, m.winner);
-        record(mode, o.outcome);
-        parts.push(resultCard({
-          ...o,
+        parts.push(finishView({
+          ctx, settle, mode, winner: m.winner, dealer,
           detail: `정답 — ${names[0]}: ${m.secrets[0]} · ${names[1]}: ${m.secrets[1]}`,
           onRematch: start, onSetup: showSetup,
         }));
@@ -167,14 +196,20 @@ function mount(root, ctx) {
         parts.push(h('div', { class: `turn p${p + 1}` },
           `${names[p]}의 추리`, h('span', { class: 'muted' }, ` (${m.guesses[p].length + 1}/${m.maxTurns})`)));
       }
-      if (ai) parts.push(h('p', { class: 'muted center' }, `내 비밀 숫자: `, h('strong', {}, m.secrets[0])));
+      if (ai) {
+        parts.push(h('div', { class: 'secret-row' },
+          h('span', {}, '내 숫자 ', h('strong', {}, m.secrets[0])),
+          h('span', {}, 'AI 숫자 ', h('strong', { class: 'clue' },
+            [...m.secrets[1]].map((d, i) => (revealed.includes(i) || m.over ? d : '•')).join(' ')))));
+      }
       parts.push(h('div', { class: 'histories' },
         historyList(`${names[0]}의 추리`, m.guesses[0], length, 'p1'),
         historyList(`${names[1]}의 추리`, m.guesses[1], length, 'p2')));
       if (!m.over) {
         if (human) {
+          if (ai) parts.push(h('div', { class: 'items' }, itemButton('clue', useClue, { dealer })));
           parts.push(memoBar(memos[p]));
-          parts.push(keypad({ length, submitLabel: '추리', onSubmit: onGuess }).el);
+          parts.push(keypad({ length, submitLabel: '추리', onSubmit: onGuess }));
         } else {
           parts.push(h('p', { class: 'thinking' }, 'AI가 생각 중…'));
         }
@@ -184,6 +219,6 @@ function mount(root, ctx) {
     render();
   }
 
-  showSetup();
+  if (ctx.preset) start(); else showSetup();
   return () => { alive = false; removeOverlays(); };
 }
