@@ -1,0 +1,48 @@
+name: brain-arena
+
+on:
+  push:
+    paths: ['brain-arena/**', '.github/workflows/brain-arena.yml']
+  pull_request:
+    paths: ['brain-arena/**', '.github/workflows/brain-arena.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brain-arena-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: brain-arena
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+
+  deploy:
+    # main 브랜치에 들어온 변경만 GitHub Pages로 배포한다.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: brain-arena
+      - id: deployment
+        uses: actions/deploy-pages@v4
