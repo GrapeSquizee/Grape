@@ -25,11 +25,12 @@ const EYES = {
   ],
 };
 
+// 가면에 새겨진 입매 (볼토 특유의 닫힌 입술, 표정에 따라 곡선만 바뀜)
 const MOUTH = {
-  neutral: () => s('path', { d: 'M54 69 L66 69', class: 'dl-mouth' }),
-  smile: () => s('path', { d: 'M52 67 Q60 74.5 68 67', class: 'dl-mouth' }),
-  surprised: () => s('ellipse', { cx: 60, cy: 70, rx: 3, ry: 4, class: 'dl-mouth' }),
-  smug: () => s('path', { d: 'M53 69.5 Q62 72 68 65.5', class: 'dl-mouth' }),
+  neutral: () => s('path', { d: 'M54.5 66.5 Q60 68 65.5 66.5', class: 'dl-mouth' }),
+  smile: () => s('path', { d: 'M53.5 65.5 Q60 70.5 66.5 65.5', class: 'dl-mouth' }),
+  surprised: () => s('ellipse', { cx: 60, cy: 67, rx: 2.4, ry: 3.2, class: 'dl-mouth' }),
+  smug: () => s('path', { d: 'M54 67 Q61 69 66.5 64.5', class: 'dl-mouth' }),
 };
 
 /** 딜러 SVG. mood: neutral | smile | surprised | smug */
@@ -52,18 +53,27 @@ export function dealerSvg(mood = 'neutral', { size = 64, spotlight = true } = {}
     s('path', { d: 'M75 85 L60 113 L69 120 L87 93 Z', fill: '#25202f' }),
     s('path', { d: 'M51 91 L60 95.5 L69 91 L69 100 L60 96.5 L51 100 Z', fill: '#c8243c' }),
     s('circle', { cx: 60, cy: 96, r: 1.8, fill: '#8e1428' }),
-    s('rect', { x: 53, y: 74, width: 14, height: 12, fill: '#1c1826' }),
-    // 머리
-    s('ellipse', { cx: 60, cy: 50, rx: 24, ry: 29, fill: '#221d2d' }),
-    s('path', { d: 'M35 46 C33 26 46 17 60 17 C76 17 88 26 85 46 C82 34 72 27 60 27 C48 27 38 34 35 46Z', fill: '#0d0b12' }),
-    // 가면
+    s('rect', { x: 53, y: 76, width: 14, height: 10, fill: '#1c1826' }),
+    // 머리 (가면 뒤로 보이는 머리카락과 두건)
+    s('path', { d: 'M31 50 C27 24 43 12 60 12 C77 12 93 24 89 50 C87 60 84 66 80 70 L80 46 C80 32 72 22 60 22 C48 22 40 32 40 46 L40 70 C36 66 33 60 31 50Z', fill: '#0d0b12' }),
+    // 볼토(전통 베네치아 전체 가면): 매끈한 상아빛 얼굴 + 금 장식
     s('path', {
-      d: 'M35.5 44 C35.5 30 47 24.5 60 24.5 C73 24.5 84.5 30 84.5 44 C84.5 54 76.5 60 66.5 58 L60 53.5 L53.5 58 C43.5 60 35.5 54 35.5 44Z',
+      d: 'M60 19 C76 19 85 31 85 46 C85 62 75 79 60 80 C45 79 35 62 35 46 C35 31 44 19 60 19 Z',
       fill: `url(#${id}-mask)`, stroke: '#c9a227', 'stroke-width': 1.6,
     }),
-    s('path', { d: 'M60 27.5 L62.5 31 L60 34.5 L57.5 31 Z', fill: '#c9a227' }),
-    s('path', { d: 'M39 38 Q41 33 46 32', class: 'dl-filigree' }),
-    s('path', { d: 'M81 38 Q79 33 74 32', class: 'dl-filigree' }),
+    // 눈구멍
+    s('path', { d: 'M42.5 42.5 Q50 36 57.5 42.5 Q50 47.5 42.5 42.5Z', fill: '#120f19' }),
+    s('path', { d: 'M62.5 42.5 Q70 36 77.5 42.5 Q70 47.5 62.5 42.5Z', fill: '#120f19' }),
+    // 금빛 눈썹 장식과 이마 보석
+    s('path', { d: 'M41 38 Q50 31.5 58 36.5', class: 'dl-filigree' }),
+    s('path', { d: 'M79 38 Q70 31.5 62 36.5', class: 'dl-filigree' }),
+    s('path', { d: 'M60 24 L62.6 28 L60 32 L57.4 28 Z', fill: '#c9a227' }),
+    s('circle', { cx: 60, cy: 28, r: 1.1, fill: '#c8243c' }),
+    // 관자놀이 장식 (덩굴무늬)
+    s('path', { d: 'M38 52 C35 48 36 43 40 42 C42 42 42 45 40 45', class: 'dl-filigree' }),
+    s('path', { d: 'M82 52 C85 48 84 43 80 42 C78 42 78 45 80 45', class: 'dl-filigree' }),
+    // 콧대 음영
+    s('path', { d: 'M60 44 L58.2 56 Q60 58 61.8 56', class: 'dl-nose' }),
     face);
   const setMood = (m) => {
     face.replaceChildren(...(EYES[m] || EYES.neutral)(), (MOUTH[m] || MOUTH.neutral)());

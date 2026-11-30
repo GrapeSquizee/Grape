@@ -103,8 +103,9 @@ main { max-width: 560px; margin: 0 auto; padding: 16px; outline: none; }
 @keyframes pop { from { transform: translateY(4px) scale(.98); opacity: .5; } }
 .dealer-svg .dl-eye { fill: var(--gold-2); filter: drop-shadow(0 0 2px #f5d77a); }
 .dealer-svg .dl-eye-line { fill: none; stroke: var(--gold-2); stroke-width: 2.6; stroke-linecap: round; }
-.dealer-svg .dl-mouth { fill: none; stroke: #e9e3d6; stroke-width: 2.2; stroke-linecap: round; }
-.dealer-svg ellipse.dl-mouth { fill: #0b0a10; }
+.dealer-svg .dl-mouth { fill: none; stroke: #6b5a52; stroke-width: 2; stroke-linecap: round; }
+.dealer-svg ellipse.dl-mouth { fill: #2a2026; stroke: none; }
+.dealer-svg .dl-nose { fill: none; stroke: rgb(120 105 85 / 45%); stroke-width: 1.2; stroke-linecap: round; }
 .dealer-svg .dl-filigree { fill: none; stroke: #c9a227; stroke-width: 1.2; stroke-linecap: round; }
 .dealer-svg .dl-face { animation: blink 5s infinite; transform-origin: 60px 43px; }
 @keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.15); } }
