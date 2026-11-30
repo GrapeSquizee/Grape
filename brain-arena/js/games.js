@@ -7,6 +7,8 @@ import blocks from './screens/blocks.js';
 import nuts from './screens/nuts.js';
 import roulette from './screens/roulette.js';
 import walls from './screens/walls.js';
+import stones from './screens/stones.js';
+import flip from './screens/flip.js';
 
-export const GAMES = [nuts, roulette, walls, blocks, codebreaker, bid, boxes, nim];
+export const GAMES = [stones, flip, nuts, roulette, walls, blocks, codebreaker, bid, boxes, nim];
 export const GAME_BY_ID = Object.fromEntries(GAMES.map((g) => [g.id, g]));

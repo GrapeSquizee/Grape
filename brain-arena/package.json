@@ -1,6 +1,6 @@
 {
   "name": "brain-arena",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "오리지널 두뇌게임 모음 PWA (1인 vs AI / 한 폰 2인)",
   "type": "module",
