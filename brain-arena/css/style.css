@@ -549,6 +549,70 @@ main { max-width: 560px; margin: 0 auto; padding: 16px; outline: none; }
 .wl-piece.selected { transform: scale(1.25); filter: drop-shadow(0 0 6px var(--pc)); }
 .wl-piece.hinted { animation: pulse .8s ease-in-out infinite; }
 
+/* ---------- 스톤 타워 ---------- */
+.stone-chip {
+  --stone: #b9b2a2; display: inline-grid; place-items: center; width: 40px; height: 32px; border-radius: 45% 45% 40% 40% / 55% 55% 45% 45%;
+  font-family: var(--display); font-weight: 900; font-size: 17px; color: #1b1722; border: 0;
+  background: radial-gradient(circle at 35% 30%, #fffaf0, var(--stone) 70%); box-shadow: inset 0 -3px 0 rgb(0 0 0 / 22%), 0 2px 4px rgb(0 0 0 / 35%);
+}
+.stone-chip.v1, .stone-chip.v2 { --stone: #c9c2b0; }
+.stone-chip.v3, .stone-chip.v4 { --stone: #b4a98f; }
+.stone-chip.v5, .stone-chip.v6 { --stone: #9c8e72; }
+.stone-chip.v7, .stone-chip.v8 { --stone: #7f7058; color: #fff; }
+.stone-chip.tiny { width: 26px; height: 21px; font-size: 12px; }
+.stone-chip.big { width: 76px; height: 60px; font-size: 30px; cursor: pointer; touch-action: manipulation; transition: transform .12s; }
+.stone-chip.big:active:not(:disabled) { transform: translateY(-8px); }
+.stone-chip.big.over { box-shadow: 0 0 0 3px var(--crimson), inset 0 -3px 0 rgb(0 0 0 / 22%); }
+.stone-chip.big.exact { box-shadow: 0 0 0 3px var(--gold-2), 0 0 18px rgb(245 215 122 / 60%); }
+.stone-chip.big.swapping { animation: pulse .7s ease-in-out infinite; }
+.stone-chip.top { animation: drop-in .35s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes drop-in { from { transform: translateY(-40px); opacity: 0; } }
+.st-players { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.st-player { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; padding: 8px 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--pc); }
+.st-player.active { box-shadow: 0 0 0 2px var(--pc); }
+.st-name { font-weight: 800; font-size: 14px; }
+.perfect-badge { color: var(--gold-2); }
+.st-pen { color: var(--pc); font-size: 13px; justify-self: end; }
+.st-hand { grid-column: 1 / -1; display: flex; gap: 4px; }
+.st-stage { position: relative; display: flex; gap: 14px; align-items: stretch; padding: 14px; border-radius: var(--radius); margin-bottom: 12px; min-height: 230px;
+  background: radial-gradient(circle at 70% 100%, #2b2433, #0f0d14 70%); border: 1px solid var(--border); }
+.st-stage.bust { animation: shake .5s ease; border-color: var(--crimson); }
+.st-stage.perfect { border-color: var(--gold-2); box-shadow: 0 0 30px rgb(245 215 122 / 30%); }
+.st-meter { display: flex; flex-direction: column; justify-content: center; min-width: 92px; }
+.st-meter p { margin: 2px 0; color: var(--muted); }
+.st-limit { font-family: var(--display); font-size: 48px; line-height: 1; color: var(--gold-2) !important; text-shadow: 0 0 18px rgb(245 215 122 / 35%); }
+.st-meter strong { color: var(--text); font-size: 20px; font-family: var(--display); }
+.st-room.danger strong { color: var(--crimson); }
+.st-tower { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; padding: 8px; border-radius: 12px;
+  background: rgb(0 0 0 / 25%); border: 1px dashed #3a3346; overflow: hidden; }
+.st-fill { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(0deg, rgb(200 36 60 / 25%), rgb(212 175 55 / 10%)); transition: height .35s ease; pointer-events: none; }
+.st-tower .stone-chip { position: relative; }
+.st-fx { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 48px; font-weight: 900; color: #fff;
+  text-shadow: 0 0 24px var(--crimson); animation: boom .9s ease forwards; pointer-events: none; }
+.st-fx.good { color: var(--gold-2); text-shadow: 0 0 24px var(--gold); font-size: 40px; letter-spacing: .1em; }
+.st-myhand { display: flex; justify-content: center; gap: 14px; margin-bottom: 8px; }
+.st-option { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.st-option small { font-size: 12px; color: var(--muted); font-weight: 700; }
+.st-option small.over { color: var(--crimson); }
+.st-option small.exact { color: var(--gold-2); }
+
+/* ---------- 플립 카운트 ---------- */
+.fl-sum { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 10px; font-size: 13px; color: var(--muted); }
+.fl-sum strong { display: block; font-family: var(--display); font-size: 22px; color: var(--text); }
+.fl-sum strong.hit { color: var(--good); }
+.fl-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 8px; }
+.fl-tile { aspect-ratio: 3 / 4; border: 0; padding: 0; background: none; perspective: 500px; cursor: pointer; touch-action: manipulation; }
+.fl-tile:disabled { cursor: default; }
+.fl-inner { position: relative; display: block; width: 100%; height: 100%; transition: transform .4s cubic-bezier(.3, 1.3, .5, 1); transform-style: preserve-3d; }
+.fl-tile.flipped .fl-inner { transform: rotateY(180deg); }
+.fl-face { position: absolute; inset: 0; border-radius: 10px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; box-shadow: 0 4px 12px rgb(0 0 0 / 40%); }
+.fl-face b { font-family: var(--display); font-size: clamp(28px, 9vw, 40px); font-weight: 900; }
+.fl-face small { position: absolute; right: 6px; bottom: 4px; font-size: 13px; font-weight: 800; opacity: .75; }
+.fl-front { background: linear-gradient(160deg, #f8f2e2, #d8ccb0); color: #1b1722; }
+.fl-back { background: linear-gradient(160deg, #3b2a55, #1d1530); color: var(--gold-2); transform: rotateY(180deg); border: 2px solid var(--gold); }
+.fl-tile.clue .fl-face { box-shadow: 0 0 0 3px var(--good), 0 0 16px rgb(60 207 142 / 50%); }
+.fl-tile.sol .fl-face { box-shadow: 0 0 0 3px var(--gold-2), 0 0 18px rgb(245 215 122 / 50%); }
+
 .noscript { padding: 24px; text-align: center; }
 
 @media (min-width: 420px) {

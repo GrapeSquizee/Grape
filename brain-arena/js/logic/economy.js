@@ -11,6 +11,8 @@ export const ITEMS = {
   hint: { id: 'hint', game: 'nuts', name: '족보 힌트', icon: '🃏', price: 10, desc: '보기 중 틀린 패 하나를 지워 줍니다. (문제당 1회)' },
   insure: { id: 'insure', game: 'roulette', name: '보험', icon: '🛡️', price: 15, desc: '이번 턴에 꽝이 나와도 목숨을 잃지 않습니다. (쌓은 점수는 잃음)' },
   scout: { id: 'scout', game: 'walls', name: '정찰병', icon: '🔭', price: 18, desc: '딜러가 추천하는 이동과 벽 위치를 보여 줍니다.' },
+  swap: { id: 'swap', game: 'stones', name: '돌 교체', icon: '🔁', price: 10, desc: '손에 든 돌 하나를 주머니의 새 돌과 바꿉니다.' },
+  thread: { id: 'thread', game: 'flip', name: '실마리', icon: '🧵', price: 12, desc: '최소 정답에 들어가는 타일 하나를 표시합니다.' },
   whisper: { id: 'whisper', game: 'nim', name: '딜러의 귓속말', icon: '🤫', price: 20, desc: '지금 국면의 유불리와 추천 수를 딜러가 속삭여 줍니다.' },
 };
 
