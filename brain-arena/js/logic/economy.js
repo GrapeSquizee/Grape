@@ -16,6 +16,21 @@ export const ITEMS = {
   whisper: { id: 'whisper', game: 'nim', name: '딜러의 귓속말', icon: '🤫', price: 20, desc: '지금 국면의 유불리와 추천 수를 딜러가 속삭여 줍니다.' },
 };
 
+/** 딜러 가면 (꾸미기 전용). 볼토는 기본 제공 */
+export const MASK_PRICES = { volto: 0, hahoe: 30, visor: 40 };
+
+export function buyMask(p, key) {
+  if (!(key in MASK_PRICES)) throw new Error('없는 가면입니다.');
+  if (p.masks.includes(key)) throw new Error('이미 가진 가면입니다.');
+  if (p.chips < MASK_PRICES[key]) throw new Error('칩이 부족합니다.');
+  return { ...p, chips: p.chips - MASK_PRICES[key], masks: [...p.masks, key], mask: key };
+}
+
+export function equipMask(p, key) {
+  if (!p.masks.includes(key)) throw new Error('가지고 있지 않은 가면입니다.');
+  return { ...p, mask: key };
+}
+
 /** 자유 대전 승리 보상 (AI 난이도별). 2인 모드는 보상 없음. */
 export const FREE_PLAY_REWARD = { 'ai-easy': 3, 'ai-normal': 6, 'ai-hard': 12 };
 
@@ -31,6 +46,8 @@ export function newProfile() {
     best: { clears: 0, maxRound: 0 },
     charityDate: null,
     muted: false,
+    masks: ['volto'],
+    mask: 'volto',
   };
 }
 
@@ -46,6 +63,9 @@ export function normalizeProfile(raw) {
     p.inventory[k] = Number.isInteger(n) && n >= 0 ? n : 0;
   }
   p.best = { ...base.best, ...(raw.best || {}) };
+  const masks = Array.isArray(raw.masks) ? raw.masks.filter((k) => k in MASK_PRICES) : [];
+  p.masks = [...new Set(['volto', ...masks])];
+  p.mask = p.masks.includes(raw.mask) ? raw.mask : 'volto';
   return p;
 }
 

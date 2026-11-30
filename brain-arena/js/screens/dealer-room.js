@@ -1,10 +1,10 @@
 // 딜러룸: 규칙 문답·연습 / 아이템 상점 / 하이 & 로우 내기
 import { h, replace, sleep } from '../core/ui.js';
-import { dealerSvg, DEALER_NAME } from '../core/dealer.js';
+import { dealerSvg, DEALER_NAME, MASKS } from '../core/dealer.js';
 import { LINES, FAQ, pickLine } from '../core/dialogue.js';
 import { getProfile, updateProfile, today } from '../core/profile.js';
 import { sfx, vibrate, confetti } from '../core/fx.js';
-import { ITEMS, buyItem, addChips, canReceiveCharity, receiveCharity } from '../logic/economy.js';
+import { ITEMS, buyItem, addChips, canReceiveCharity, receiveCharity, buyMask, equipMask } from '../logic/economy.js';
 import * as HL from '../logic/highlow.js';
 import { GAMES, GAME_BY_ID } from '../games.js';
 
@@ -21,7 +21,8 @@ export function mountDealerRoom(root, tab = 'rules') {
   let current = TABS.some((t) => t.id === tab) ? tab : 'rules';
 
   // 딜러 + 말풍선 (방 전체에서 공유)
-  const avatar = dealerSvg('smile', { size: 132 });
+  let avatar = dealerSvg('smile', { size: 132 });
+  const avatarBox = h('div', { class: 'room-dealer' }, avatar);
   const speech = h('p', { class: 'room-speech', 'aria-live': 'polite' });
   const say = (text, mood = 'neutral') => {
     avatar.setMood(mood);
@@ -37,7 +38,7 @@ export function mountDealerRoom(root, tab = 'rules') {
   replace(root, h('section', { class: 'room' },
     h('div', { class: 'room-scene' },
       h('div', { class: 'room-lamp', 'aria-hidden': 'true' }),
-      h('div', { class: 'room-dealer' }, avatar),
+      avatarBox,
       h('div', { class: 'room-table', 'aria-hidden': 'true' }),
       h('div', { class: 'room-bubble' }, h('span', { class: 'bubble-name' }, DEALER_NAME), speech)),
     h('div', { class: 'tabs', role: 'tablist' }, tabButtons),
@@ -80,6 +81,33 @@ export function mountDealerRoom(root, tab = 'rules') {
       const p = getProfile();
       replace(panel,
         h('p', { class: 'wallet' }, '보유 칩 ', h('strong', {}, `🪙 ${p.chips}`)),
+        h('h3', { class: 'shop-title' }, '🎭 딜러 가면'),
+        h('ul', { class: 'mask-shop' }, Object.entries(MASKS).map(([key, mk]) => {
+          const owned = p.masks.includes(key);
+          const worn = p.mask === key;
+          return h('li', { class: `mask-item${worn ? ' worn' : ''}` },
+            h('div', { class: 'mask-preview' }, dealerSvg('smile', { size: 84, mask: key, spotlight: false })),
+            h('strong', {}, mk.name),
+            h('span', { class: 'muted small' }, mk.desc),
+            worn ? h('span', { class: 'mask-state' }, '착용 중')
+              : h('button', {
+                class: `btn ${owned ? '' : 'primary '}buy`, type: 'button', disabled: !owned && p.chips < mk.price,
+                onClick: () => {
+                  try {
+                    updateProfile((pp) => (owned ? equipMask(pp, key) : buyMask(pp, key)));
+                    sfx(owned ? 'select' : 'chip'); vibrate(15);
+                    const fresh = dealerSvg('surprised', { size: 132 });
+                    avatar.replaceWith(fresh);
+                    avatar = fresh;
+                    say(owned ? '가면을 바꿔 쓰겠습니다. 어울리나요?' : `${mk.name}… 새 얼굴이군요. 마음에 듭니다.`, 'smile');
+                  } catch {
+                    say(pickLine(LINES.shopPoor), 'smug');
+                  }
+                  draw();
+                },
+              }, owned ? '착용' : `🪙 ${mk.price}`));
+        })),
+        h('h3', { class: 'shop-title' }, '🎒 게임 아이템'),
         h('ul', { class: 'shop' }, Object.values(ITEMS).map((it) => h('li', { class: 'shop-item' },
           h('span', { class: 'shop-icon', 'aria-hidden': 'true' }, it.icon),
           h('span', { class: 'shop-body' },

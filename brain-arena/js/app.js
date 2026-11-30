@@ -9,7 +9,7 @@ import { mountSeason, markRoundEntered, markRoundPending, currentPreset } from '
 import { mountDealerRoom } from './screens/dealer-room.js';
 
 // sw.js의 CACHE_VERSION, package.json의 version과 반드시 같아야 한다 (tests/release.test.mjs가 검사).
-export const APP_VERSION = '0.5.0';
+export const APP_VERSION = '0.6.0';
 
 const main = document.getElementById('app');
 const titleEl = document.getElementById('title');

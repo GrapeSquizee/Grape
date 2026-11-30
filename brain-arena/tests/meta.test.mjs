@@ -156,3 +156,26 @@ test('item: 안전 표시등은 세 번째 변을 만들지 않는 선만', () =
   }
   assert.ok(bx.safeMoves(s).length > 0);
 });
+
+// ---------- 딜러 가면 ----------
+test('mask: 기본은 볼토, 구매하면 즉시 장착, 중복·부족 거부', () => {
+  let p = eco.newProfile();
+  assert.deepEqual(p.masks, ['volto']);
+  assert.equal(p.mask, 'volto');
+  p = eco.buyMask(p, 'hahoe');
+  assert.equal(p.chips, eco.START_CHIPS - eco.MASK_PRICES.hahoe);
+  assert.equal(p.mask, 'hahoe');
+  assert.throws(() => eco.buyMask(p, 'hahoe'), /이미/);
+  assert.throws(() => eco.buyMask(p, 'visor'), /부족/);
+  assert.throws(() => eco.buyMask(p, 'nope'));
+  p = eco.equipMask(p, 'volto');
+  assert.equal(p.mask, 'volto');
+  assert.throws(() => eco.equipMask(p, 'visor'), /가지고/);
+});
+
+test('mask: 손상된 저장 데이터 복구 (볼토는 항상 보유, 잘못된 장착은 볼토로)', () => {
+  const p = eco.normalizeProfile({ chips: 5, masks: ['visor', 'fake', 'visor'], mask: 'fake' });
+  assert.deepEqual(p.masks, ['volto', 'visor']);
+  assert.equal(p.mask, 'volto');
+  assert.equal(eco.normalizeProfile({ masks: ['hahoe'], mask: 'hahoe' }).mask, 'hahoe');
+});
