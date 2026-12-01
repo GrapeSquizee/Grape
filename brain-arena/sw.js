@@ -1,12 +1,14 @@
 // 오프라인 지원 서비스 워커.
 // 배포 시 CACHE_VERSION을 올리면 이전 캐시가 정리되고 새 파일이 설치된다.
 // (js/app.js의 APP_VERSION과 같아야 함 — tests/release.test.mjs가 검사)
-const CACHE_VERSION = '0.6.0';
+const CACHE_VERSION = '0.6.1';
 const CACHE = `brain-arena-${CACHE_VERSION}`;
 
 const PRECACHE = [
   './',
   './index.html',
+  './privacy.html',
+  './terms.html',
   './manifest.webmanifest',
   './css/style.css',
   './icons/icon.svg',
@@ -14,6 +16,7 @@ const PRECACHE = [
   './icons/icon-512.png',
   './js/app.js',
   './js/games.js',
+  './js/config.js',
   './js/core/rng.js',
   './js/core/ui.js',
   './js/core/storage.js',
@@ -22,6 +25,7 @@ const PRECACHE = [
   './js/core/dialogue.js',
   './js/core/fx.js',
   './js/core/game-kit.js',
+  './js/core/analytics.js',
   './js/logic/codebreaker.js',
   './js/logic/nim.js',
   './js/logic/bid.js',
@@ -35,6 +39,7 @@ const PRECACHE = [
   './js/logic/walls.js',
   './js/logic/stones.js',
   './js/logic/flip.js',
+  './js/logic/retention.js',
   './js/screens/codebreaker.js',
   './js/screens/nim.js',
   './js/screens/bid.js',

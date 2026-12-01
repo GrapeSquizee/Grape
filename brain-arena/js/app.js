@@ -2,6 +2,7 @@ import { removeOverlays } from './core/ui.js';
 import { recordResult } from './core/storage.js';
 import { getProfile, updateProfile, onProfileChange } from './core/profile.js';
 import { sfx } from './core/fx.js';
+import { track, trackVisit } from './core/analytics.js';
 import { freePlayReward, addChips } from './logic/economy.js';
 import { GAME_BY_ID } from './games.js';
 import { mountLobby } from './screens/lobby.js';
@@ -9,7 +10,7 @@ import { mountSeason, markRoundEntered, markRoundPending, currentPreset } from '
 import { mountDealerRoom } from './screens/dealer-room.js';
 
 // sw.js의 CACHE_VERSION, package.json의 version과 반드시 같아야 한다 (tests/release.test.mjs가 검사).
-export const APP_VERSION = '0.6.0';
+export const APP_VERSION = '0.6.1';
 
 const main = document.getElementById('app');
 const titleEl = document.getElementById('title');
@@ -56,6 +57,7 @@ function gameCtx(gameId, { preset = null, initial = null } = {}) {
       return (mode, outcome) => {
         if (done) return { ...done, first: false };
         recordResult(gameId, mode, outcome);
+        track(`game-end/${gameId}/${preset ? 'season' : mode}/${outcome}`);
         let chips = 0;
         if (preset) {
           roundSettled = true;
@@ -90,6 +92,7 @@ function route() {
   if (a === 'play' && GAME_BY_ID[b]) {
     const g = GAME_BY_ID[b];
     setTitle(`${g.emoji} ${g.title}`, true);
+    track(`game-open/${g.id}`);
     cleanup = g.mount(main, gameCtx(g.id, { initial: c === 'practice' ? { mode: 'ai-easy' } : null }));
     return;
   }
@@ -133,6 +136,7 @@ chipsEl.addEventListener('click', () => {
 });
 window.addEventListener('hashchange', route);
 route();
+trackVisit();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => {

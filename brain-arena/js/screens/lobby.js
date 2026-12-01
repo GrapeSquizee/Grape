@@ -6,6 +6,7 @@ import { getProfile } from '../core/profile.js';
 import { summary, resetStats } from '../core/storage.js';
 import { GAMES } from '../games.js';
 import { START_LIVES } from '../logic/season.js';
+import { analyticsConfigured, isOptedOut, setOptOut } from '../core/analytics.js';
 
 function doorArt() {
   return s('svg', { viewBox: '0 0 64 80', width: 52, height: 64, 'aria-hidden': 'true', class: 'door-art' },
@@ -62,5 +63,12 @@ export function mountLobby(root) {
         }, '전적 초기화'),
         h('p', { class: 'muted small' },
           '모든 게임은 고전 퍼블릭 도메인 게임을 바탕으로 새로 만든 오리지널 콘텐츠이며, 특정 방송 프로그램과 관련이 없습니다. 칩은 게임 안에서만 쓰는 가상 재화로 구매·환전할 수 없습니다.'),
+        h('p', { class: 'foot-links small' },
+          h('a', { href: './privacy.html' }, '개인정보처리방침'), ' · ',
+          h('a', { href: './terms.html' }, '이용약관'),
+          analyticsConfigured() ? [' · ', h('button', {
+            class: 'link small', type: 'button',
+            onClick: (e) => { setOptOut(!isOptedOut()); e.target.textContent = isOptedOut() ? '익명 통계 켜기' : '익명 통계 끄기'; },
+          }, isOptedOut() ? '익명 통계 켜기' : '익명 통계 끄기')] : null),
         h('p', { class: 'muted small version' }))));
 }

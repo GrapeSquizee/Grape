@@ -208,3 +208,7 @@ __marimo__/
 
 # Node
 node_modules/
+
+# 마케팅 영상 결과물 (용량이 커서 커밋하지 않음)
+marketing/*.mp4
+marketing/frames/

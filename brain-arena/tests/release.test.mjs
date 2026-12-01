@@ -40,3 +40,15 @@ test('앱 안에 방송 프로그램 상표 문자열이 없다', () => {
   const files = ['index.html', 'manifest.webmanifest', ...precache.filter((p) => p.endsWith('.js'))];
   for (const f of files) assert.ok(!/데블스\s*플랜|devil'?s\s*plan/i.test(read(f)), `${f}에 상표 문자열 포함`);
 });
+
+test('정책 페이지가 있고 오프라인 캐시에 포함', () => {
+  for (const f of ['privacy.html', 'terms.html']) {
+    assert.ok(existsSync(join(ROOT, f)), f);
+    assert.ok(precache.includes(f), `프리캐시 누락: ${f}`);
+    assert.match(read(f), /시행일/);
+  }
+});
+
+test('외부 스크립트를 불러오지 않는다 (통계는 config 설정 시에만 비콘 전송)', () => {
+  for (const f of ['index.html', 'privacy.html', 'terms.html']) assert.ok(!/<script[^>]+src=["']https?:/i.test(read(f)), f);
+});

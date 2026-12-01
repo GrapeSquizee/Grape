@@ -7,6 +7,7 @@ import { sfx, confetti, roundIntro } from '../core/fx.js';
 import { addChips } from '../logic/economy.js';
 import * as S from '../logic/season.js';
 import { GAME_BY_ID } from '../games.js';
+import { track } from '../core/analytics.js';
 
 const modeLabel = (id) => MODES.find((m) => m.id === id)?.label ?? id;
 const hearts = (n) => h('span', { class: 'hearts', 'aria-label': `목숨 ${n}개` },
@@ -35,6 +36,7 @@ function resolvePendingRound() {
     if (next.status !== 'playing') np = { ...np, best: S.updateBest(p.best, next) };
     return np;
   });
+  if (next.status !== 'playing') track(`season-${next.status}`);
   return { kind, chips, season: next };
 }
 
@@ -133,6 +135,7 @@ export async function mountSeason(root) {
   async function begin() {
     await cutscene(LINES.seasonIntro, { title: '시즌 개막' });
     updateProfile((p) => ({ ...p, season: S.createSeason(Math.random, (p.best.played || 0) + 1) }));
+    track('season-start');
     dealer.say('시즌이 시작되었습니다. 첫 무대로 모시죠.', 'smile');
     render();
   }

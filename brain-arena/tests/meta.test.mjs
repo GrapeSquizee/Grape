@@ -4,6 +4,7 @@ import { seeded } from '../js/core/rng.js';
 import * as eco from '../js/logic/economy.js';
 import * as season from '../js/logic/season.js';
 import * as hl from '../js/logic/highlow.js';
+import * as ret from '../js/logic/retention.js';
 import { revealClue } from '../js/logic/codebreaker.js';
 import { peekLevel } from '../js/logic/bid.js';
 import * as bx from '../js/logic/boxes.js';
@@ -178,4 +179,31 @@ test('mask: 손상된 저장 데이터 복구 (볼토는 항상 보유, 잘못�
   assert.deepEqual(p.masks, ['volto', 'visor']);
   assert.equal(p.mask, 'volto');
   assert.equal(eco.normalizeProfile({ masks: ['hahoe'], mask: 'hahoe' }).mask, 'hahoe');
+});
+
+// ---------- 재방문 지표 ----------
+test('retention: 첫 방문 → first-visit, 다음 날 → return-d1 한 번만', () => {
+  let r = ret.onVisit(null, '2026-12-01');
+  assert.deepEqual(r.events, ['first-visit', 'active-day']);
+  r = ret.onVisit(r.meta, '2026-12-01');
+  assert.deepEqual(r.events, [], '같은 날 재방문은 이벤트 없음');
+  r = ret.onVisit(r.meta, '2026-12-02');
+  assert.deepEqual(r.events, ['active-day', 'return-d1']);
+  r = ret.onVisit({ ...r.meta, lastActive: '2026-12-01' }, '2026-12-02');
+  assert.deepEqual(r.events, ['active-day'], 'D1은 한 번만');
+});
+
+test('retention: 월말·연말 경계와 D7', () => {
+  assert.equal(ret.daysBetween('2026-12-31', '2027-01-01'), 1);
+  assert.equal(ret.daysBetween('2026-02-28', '2026-03-01'), 1);
+  const r = ret.onVisit({ first: '2026-12-01', lastActive: '2026-12-02', sent: ['return-d1'] }, '2026-12-08');
+  assert.deepEqual(r.events, ['active-day', 'return-d7']);
+});
+
+test('retention: 유입 경로 태그는 안전한 값만 허용', () => {
+  assert.equal(ret.sourceTag('?ref=shorts'), 'shorts');
+  assert.equal(ret.sourceTag('?ref=insta-reels&x=1'), 'insta-reels');
+  assert.equal(ret.sourceTag('?ref=<script>'), null);
+  assert.equal(ret.sourceTag('?ref=AAA'), null);
+  assert.equal(ret.sourceTag(''), null);
 });
