@@ -1,12 +1,13 @@
 // 오프라인 지원 서비스 워커.
 // 배포 시 CACHE_VERSION을 올리면 이전 캐시가 정리되고 새 파일이 설치된다.
 // (js/app.js의 APP_VERSION과 같아야 함 — tests/release.test.mjs가 검사)
-const CACHE_VERSION = '0.6.1';
+const CACHE_VERSION = '0.7.0';
 const CACHE = `brain-arena-${CACHE_VERSION}`;
 
 const PRECACHE = [
   './',
   './index.html',
+  './ops.json',
   './privacy.html',
   './terms.html',
   './manifest.webmanifest',
@@ -26,6 +27,7 @@ const PRECACHE = [
   './js/core/fx.js',
   './js/core/game-kit.js',
   './js/core/analytics.js',
+  './js/core/ops.js',
   './js/logic/codebreaker.js',
   './js/logic/nim.js',
   './js/logic/bid.js',
@@ -40,6 +42,7 @@ const PRECACHE = [
   './js/logic/stones.js',
   './js/logic/flip.js',
   './js/logic/retention.js',
+  './js/logic/ops.js',
   './js/screens/codebreaker.js',
   './js/screens/nim.js',
   './js/screens/bid.js',
@@ -53,6 +56,7 @@ const PRECACHE = [
   './js/screens/walls.js',
   './js/screens/stones.js',
   './js/screens/flip.js',
+  './js/screens/dev.js',
 ];
 
 self.addEventListener('install', (event) => {
@@ -71,6 +75,13 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  // 운영 설정은 항상 최신본 우선 (오프라인이면 마지막으로 받은 값)
+  if (new URL(req.url).pathname.endsWith('/ops.json')) {
+    event.respondWith(caches.open(CACHE).then((cache) => fetch(req)
+      .then((res) => { if (res.ok) cache.put('./ops.json', res.clone()); return res; })
+      .catch(() => cache.match('./ops.json'))));
+    return;
+  }
   event.respondWith(
     caches.open(CACHE).then(async (cache) => {
       const cached = await cache.match(req, { ignoreSearch: true });

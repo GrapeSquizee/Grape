@@ -25,7 +25,7 @@ export function setupView({ game, fields, onStart }) {
  */
 export function finishView({ ctx, settle, mode, winner, detail, dealer, onRematch, onSetup, names }) {
   const o = outcomeText(mode, winner, names);
-  const { chips: reward, first } = settle(mode, o.outcome);
+  const { chips: reward, first, event } = settle(mode, o.outcome);
   if (first) {
     const celebrate = !isAI(mode) || o.outcome === 'win';
     if (celebrate) { sfx('win'); vibrate([30, 40, 30]); confetti(); } else if (o.outcome === 'loss') { sfx('lose'); vibrate(80); }
@@ -43,7 +43,7 @@ export function finishView({ ctx, settle, mode, winner, detail, dealer, onRematc
   return h('div', { class: `card result ${o.tone}`, role: 'status' },
     h('h2', {}, o.title),
     detail ? h('p', {}, detail) : null,
-    reward ? h('p', { class: 'reward' }, `🪙 +${reward} 칩`) : null,
+    reward ? h('p', { class: 'reward' }, `🪙 +${reward} 칩`, event ? h('small', { class: 'event-tag' }, ` ${event}`) : null) : null,
     h('div', { class: 'row' }, actions));
 }
 

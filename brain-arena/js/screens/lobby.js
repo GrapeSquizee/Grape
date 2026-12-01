@@ -7,6 +7,9 @@ import { summary, resetStats } from '../core/storage.js';
 import { GAMES } from '../games.js';
 import { START_LIVES } from '../logic/season.js';
 import { analyticsConfigured, isOptedOut, setOptOut } from '../core/analytics.js';
+import { getOps, dismissedNotice, dismissNotice } from '../core/ops.js';
+import { activeEvent, noticeVisible, isGameEnabled } from '../logic/ops.js';
+import { today } from '../core/profile.js';
 
 function doorArt() {
   return s('svg', { viewBox: '0 0 64 80', width: 52, height: 64, 'aria-hidden': 'true', class: 'door-art' },
@@ -22,10 +25,21 @@ export function mountLobby(root) {
   const p = getProfile();
   const season = p.season;
   const playing = season && season.status === 'playing';
-  const dealer = dealerBar(pickLine(LINES.lobbyGreet), 'smile');
+  const ops = getOps();
+  const day = today();
+  const dealer = dealerBar(ops.dealerLine || pickLine(LINES.lobbyGreet), 'smile');
+  const ev = activeEvent(ops, day);
+  const notice = noticeVisible(ops, day, dismissedNotice()) ? ops.notice : null;
+  const banners = [
+    notice ? h('div', { class: `notice-banner ${notice.level}`, role: 'status' },
+      h('span', {}, notice.level === 'warn' ? '⚠️ ' : '📢 ', notice.text),
+      h('button', { class: 'notice-close', type: 'button', 'aria-label': '공지 닫기', onClick: (e) => { dismissNotice(notice.id); e.target.closest('.notice-banner').remove(); } }, '✕')) : null,
+    ev ? h('div', { class: 'event-banner', role: 'status' }, `🎉 ${ev.name} — 칩 획득 ×${ev.chipMultiplier}`, ev.until ? h('small', {}, ` (~${ev.until.slice(5).replace('-', '/')})`) : null) : null,
+  ];
 
   replace(root,
     h('section', { class: 'lobby' },
+      banners,
       h('div', { class: 'stage-hero' },
         h('p', { class: 'hero-kicker' }, 'BRAIN SURVIVAL SHOW'),
         h('h2', { class: 'logo' }, 'BRAIN', h('span', {}, 'ARENA')),
@@ -49,10 +63,11 @@ export function mountLobby(root) {
       h('ul', { class: 'stage-grid' }, GAMES.map((g) => {
         const t = summary(g.id);
         const played = t.win + t.loss + t.draw;
+        const off = !isGameEnabled(ops, g.id);
         return h('li', {},
-          h('a', { class: 'stage-tile', href: `#/play/${g.id}` },
+          h('a', { class: `stage-tile${off ? ' off' : ''}`, href: `#/play/${g.id}` },
             h('span', { class: 'tile-emoji', 'aria-hidden': 'true' }, g.emoji),
-            h('strong', {}, g.title, g.isNew ? h('span', { class: 'new-badge' }, 'NEW') : null),
+            h('strong', {}, g.title, off ? h('span', { class: 'off-badge' }, '점검 중') : g.isNew ? h('span', { class: 'new-badge' }, 'NEW') : null),
             h('span', { class: 'tile-tag' }, g.tagline),
             played ? h('span', { class: 'record' }, `${t.win}승 ${t.loss}패 ${t.draw}무`) : null));
       })),

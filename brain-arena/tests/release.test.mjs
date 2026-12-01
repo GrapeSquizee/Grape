@@ -52,3 +52,9 @@ test('정책 페이지가 있고 오프라인 캐시에 포함', () => {
 test('외부 스크립트를 불러오지 않는다 (통계는 config 설정 시에만 비콘 전송)', () => {
   for (const f of ['index.html', 'privacy.html', 'terms.html']) assert.ok(!/<script[^>]+src=["']https?:/i.test(read(f)), f);
 });
+
+test('유료 상품을 팔 때는 개발자 패널이 꺼져 있어야 한다', async () => {
+  const cfg = await import('../js/config.js');
+  if (cfg.PAID_FEATURES) assert.equal(cfg.DEV_TOOLS, false, 'PAID_FEATURES=true인데 DEV_TOOLS가 켜져 있음');
+  assert.equal(typeof cfg.DEV_TOOLS, 'boolean');
+});

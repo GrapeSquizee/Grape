@@ -8,5 +8,15 @@
  */
 export const GOATCOUNTER_CODE = '';
 
+/**
+ * 개발자 패널 (로비 하단 버전 글자 7번 탭 → #/dev).
+ * ⚠️ 서버가 없는 앱이라 숨김일 뿐 보안이 아닙니다. 칩이 현금 가치가 없는 지금은 괜찮지만,
+ *    유료 상품을 팔기 시작하면 반드시 false로 바꾸세요. (tests/release.test.mjs가 경고)
+ */
+export const DEV_TOOLS = true;
+
+/** 실제 돈을 받는 유료 상품을 판매 중인지. true로 바꾸면 DEV_TOOLS는 반드시 false여야 함 (테스트가 강제) */
+export const PAID_FEATURES = false;
+
 /** 문의 창구 (개인정보처리방침·이용약관에 표시) */
 export const CONTACT_URL = 'https://github.com/GrapeSquizee/Grape/issues';

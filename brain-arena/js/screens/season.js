@@ -8,6 +8,9 @@ import { addChips } from '../logic/economy.js';
 import * as S from '../logic/season.js';
 import { GAME_BY_ID } from '../games.js';
 import { track } from '../core/analytics.js';
+import { getOps } from '../core/ops.js';
+import { boostChips, isGameEnabled } from '../logic/ops.js';
+import { today } from '../core/profile.js';
 
 const modeLabel = (id) => MODES.find((m) => m.id === id)?.label ?? id;
 const hearts = (n) => h('span', { class: 'hearts', 'aria-label': `목숨 ${n}개` },
@@ -30,7 +33,8 @@ function resolvePendingRound() {
   const outcome = season.pending || 'loss';
   const kind = season.pending ? outcome : 'forfeit';
   const clean = { ...season, inRound: false, pending: null };
-  const { season: next, chips } = S.applyResult(clean, outcome);
+  const { season: next, chips: base } = S.applyResult(clean, outcome);
+  const chips = boostChips(base, getOps(), today());
   updateProfile((p) => {
     let np = addChips({ ...p, season: next }, chips);
     if (next.status !== 'playing') np = { ...np, best: S.updateBest(p.best, next) };
@@ -134,7 +138,7 @@ export async function mountSeason(root) {
 
   async function begin() {
     await cutscene(LINES.seasonIntro, { title: '시즌 개막' });
-    updateProfile((p) => ({ ...p, season: S.createSeason(Math.random, (p.best.played || 0) + 1) }));
+    updateProfile((p) => ({ ...p, season: S.createSeason(Math.random, (p.best.played || 0) + 1, getOps().disabledGames) }));
     track('season-start');
     dealer.say('시즌이 시작되었습니다. 첫 무대로 모시죠.', 'smile');
     render();
@@ -144,6 +148,10 @@ export async function mountSeason(root) {
     const season = getProfile().season;
     const stage = S.currentStage(season);
     const g = GAME_BY_ID[stage.game];
+    if (!isGameEnabled(getOps(), stage.game)) {
+      dealer.say(`${g.title}은(는) 지금 점검 중입니다. 기다려 주시면 목숨은 잃지 않습니다.`, 'neutral');
+      return;
+    }
     await roundIntro(`SEASON ${season.number} · STAGE ${stage.round + 1}`, g.title, `${modeLabel(stage.mode)} · ${'♥'.repeat(season.lives)}`);
     location.hash = '#/season/round';
   }

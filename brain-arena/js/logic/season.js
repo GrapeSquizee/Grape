@@ -26,10 +26,12 @@ export const SEASON_OPTIONS = {
   flip: { bots: '2' },
 };
 
-export function createSeason(rng, number = 1) {
+/** exclude: 점검 중이라 뺄 게임 (남는 게임이 스테이지 수보다 적으면 전체 풀 사용) */
+export function createSeason(rng, number = 1, exclude = []) {
+  const pool = SEASON_GAMES.filter((g) => !exclude.includes(g));
   return {
     number,
-    order: shuffled(rng, SEASON_GAMES).slice(0, STAGES),
+    order: shuffled(rng, pool.length >= STAGES ? pool : SEASON_GAMES).slice(0, STAGES),
     round: 0,
     lives: START_LIVES,
     results: [], // { round, game, outcome }

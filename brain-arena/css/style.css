@@ -649,6 +649,33 @@ main { max-width: 560px; margin: 0 auto; padding: 16px; outline: none; }
 .mask-state { font-size: 12px; font-weight: 800; color: var(--gold-2); min-height: 40px; display: grid; place-items: center; }
 .mask-item .buy { min-height: 40px; width: 100%; padding: 0 6px; }
 
+/* ---------- 운영: 공지·이벤트·점검 ---------- */
+.notice-banner, .event-banner { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; margin-bottom: 10px; font-size: 14px; font-weight: 700; }
+.notice-banner { background: rgb(91 140 255 / 14%); border: 1px solid rgb(91 140 255 / 45%); }
+.notice-banner.warn { background: rgb(200 36 60 / 16%); border-color: rgb(200 36 60 / 55%); }
+.notice-banner span { flex: 1; }
+.notice-close { border: 0; background: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 4px 6px; }
+.event-banner { justify-content: center; background: linear-gradient(90deg, #3a2a0a, #2a1f08); border: 1px solid var(--gold); color: var(--gold-2); animation: glow 2.4s ease-in-out infinite; }
+.stage-tile.off { opacity: .55; }
+.off-badge { margin-left: 6px; font-size: 10px; padding: 1px 6px; border-radius: 999px; background: #4a4253; color: #fff; vertical-align: middle; }
+.event-tag { font-size: 13px; color: var(--gold); }
+
+/* ---------- 개발자 패널 ---------- */
+.dev h3 { margin: 0 0 8px; font-size: 14px; color: var(--gold); }
+.dev .card { padding: 12px; }
+.dev .row { margin-bottom: 8px; }
+.dev .row .btn { min-height: 40px; font-size: 13px; padding: 0 8px; white-space: nowrap; flex: 1 1 0; min-width: 0; }
+.dev dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0; font-size: 13px; }
+.dev dt { color: var(--muted); }
+.dev dd { margin: 0; word-break: break-all; }
+.dev pre, .dev textarea { width: 100%; max-height: 220px; overflow: auto; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.dev textarea { min-height: 120px; }
+.dev .log { list-style: none; margin: 0; padding: 0; font-size: 12px; max-height: 220px; overflow: auto; }
+.dev .log li { display: flex; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--surface-2); }
+.dev .log .ok { color: var(--good); }
+.dev .log .skip { color: var(--muted); }
+.dev .warn-box { font-size: 12px; color: var(--muted); border-left: 3px solid var(--crimson); padding-left: 8px; }
+
 .noscript { padding: 24px; text-align: center; }
 
 @media (min-width: 420px) {
